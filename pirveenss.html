@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stunning Linked List Visualizer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --text-color: #f8fafc;
+            --node-gradient: linear-gradient(135deg, #6366f1, #a855f7);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: -webkit-linear-gradient(45deg, #60a5fa, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            margin-top: 10px;
+            font-size: 1.1rem;
+        }
+
+        .controls {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            padding: 20px;
+            border-radius: 16px;
+            display: flex;
+            gap: 15px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            margin-bottom: 40px;
+            z-index: 10;
+        }
+
+        input {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            width: 250px;
+        }
+
+        input:focus {
+            border-color: #8b5cf6;
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .list-container {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            padding: 20px;
+            max-width: 90vw;
+            min-height: 120px;
+        }
+
+        .node-wrapper {
+            display: flex;
+            align-items: center;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        .node-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .node-index {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        .node {
+            background: var(--node-gradient);
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);
+            border: 1px solid rgba(255,255,255,0.2);
+            position: relative;
+            transform-origin: center;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            min-width: 40px;
+            text-align: center;
+            word-break: break-all;
+        }
+
+        .node-data {
+            border-bottom: 2px solid rgba(255,255,255,0.3);
+            padding-bottom: 5px;
+            margin-bottom: 5px;
+        }
+        
+        .node-next {
+            font-size: 0.8rem;
+            color: #e2e8f0;
+        }
+
+        .arrow {
+            color: #a855f7;
+            font-size: 2rem;
+            margin: 0 15px;
+            animation: slideRight 0.3s ease-out;
+            text-shadow: 0 0 10px rgba(168, 85, 247, 0.6);
+            margin-top: 20px; /* Align arrow with node, ignoring index */
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes slideRight {
+            0% { transform: translateX(-15px); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Linked List Visualizer</h1>
+        <p class="subtitle">Experience data structures in motion</p>
+    </div>
+
+    <div class="controls">
+        <input type="text" id="value" placeholder="Enter node value" onkeypress="handleKeyPress(event)">
+        <button onclick="insert()">Add Node</button>
+        <button onclick="clearList()" style="background: #ef4444; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);">Reset</button>
+    </div>
+
+    <div id="list" class="list-container"></div>
+
+    <script>
+        let linkedList = [];
+
+        function insert() {
+            let inputField = document.getElementById("value");
+            let val = inputField.value.trim();
+            if(val === "") return;
+
+            linkedList.push(val);
+            inputField.value = ""; // Clear input after insert
+            inputField.focus(); // keep focus
+            renderNewNode(val, linkedList.length - 1);
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') {
+                insert();
+            }
+        }
+
+        function clearList() {
+            linkedList = [];
+            document.getElementById("list").innerHTML = "";
+        }
+
+        function renderNewNode(val, index) {
+            let container = document.getElementById("list");
+            
+            let wrapper = document.createElement("div");
+            wrapper.className = "node-wrapper";
+
+            if (index > 0) {
+                // Update previous node's next pointer text
+                let prevNodeNext = document.getElementById(`next-ptr-${index-1}`);
+                if (prevNodeNext) {
+                    prevNodeNext.innerText = "Next: Node " + index;
+                }
+
+                let arrow = document.createElement("span");
+                arrow.className = "arrow";
+                arrow.innerHTML = "&rarr;";
+                wrapper.appendChild(arrow);
+            }
+
+            let nodeContainer = document.createElement("div");
+            nodeContainer.className = "node-container";
+            
+            let nodeIndex = document.createElement("div");
+            nodeIndex.className = "node-index";
+            nodeIndex.innerText = "Index " + index;
+            nodeContainer.appendChild(nodeIndex);
+
+            let node = document.createElement("div");
+            node.className = "node";
+            
+            let nodeData = document.createElement("div");
+            nodeData.className = "node-data";
+            nodeData.innerText = val;
+            
+            let nodeNext = document.createElement("div");
+            nodeNext.className = "node-next";
+            nodeNext.id = `next-ptr-${index}`;
+            nodeNext.innerText = "Next: NULL";
+            
+            node.appendChild(nodeData);
+            node.appendChild(nodeNext);
+
+            nodeContainer.appendChild(node);
+            wrapper.appendChild(nodeContainer);
+            container.appendChild(wrapper);
+        }
+    </script>
+</body>
+</html>
